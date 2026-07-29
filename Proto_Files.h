@@ -33,9 +33,69 @@ int get_material_id();
 // char* input_name();
 // char* input_desc();
 
+enum object_types
+{
+    // The PID is a fundamental type used in the MAP file.
+    // It is an identifier for describing objects.
+    // It consists of a 4 byte integer of the form:
+    //      0xaa00bbbb.
+    // The byte aa is the type of the object,
+    // while the 2 bytes bbbb are the id of the object.
+    // The id is typically an index into a LST file.
+    // Valid types include:
+    OBJ_ITEM     = 0x00,
+    OBJ_CRITTER  = 0x01,
+    OBJ_SCENERY  = 0x02,
+    OBJ_WALL     = 0x03,
+    OBJ_TILE     = 0x04,
+    OBJ_MISC     = 0x05,
+    OBJ_INTRFACE = 0x06,
+    OBJ_INVEN    = 0x07,
+    OBJ_HEAD     = 0x08,
+    OBJ_BG       = 0x09
+};
 
 
 
+// source: https://github.com/fallout2-ce/fallout2-ce/blob/main/src/proto_types.h#L24-L43
+enum {
+    ITEM_TYPE_ARMOR,
+    ITEM_TYPE_CONTAINER,
+    ITEM_TYPE_DRUG,
+    ITEM_TYPE_WEAPON,
+    ITEM_TYPE_AMMO,
+    ITEM_TYPE_MISC,
+    ITEM_TYPE_KEY,
+    ITEM_TYPE_COUNT,
+};
+
+enum {
+    SCENERY_TYPE_DOOR,
+    SCENERY_TYPE_STAIRS,
+    SCENERY_TYPE_ELEVATOR,
+    SCENERY_TYPE_LADDER_UP,
+    SCENERY_TYPE_LADDER_DOWN,
+    SCENERY_TYPE_GENERIC,
+    SCENERY_TYPE_COUNT,
+};
+#define FIRST_EXIT_GRID_PID 0x5000010
+#define LAST_EXIT_GRID_PID 0x5000017
+// source: https://github.com/fallout2-ce/fallout2-ce/blob/83ae83a59ebe221e0b477e1952720722a99860b5/src/proto_types.h#L253
+enum {
+    // obj->pid >= 0x5000010 && obj->pid <= 0x5000017
+    // source: https://github.com/alexbatalov/fallout2-re/blob/b135fc46ef40c4aecd156f3cebcf88ec531bb8ac/src/game/proto.c#L495
+    // QTODO: not sure of the directions for now
+    //        also not sure if the directions are used at all for any reason
+    //        but maybe eventually I'll label these instead
+    EXIT_GRID_1 = 10,
+    EXIT_GRID_2 = 11,
+    EXIT_GRID_3 = 12,
+    EXIT_GRID_4 = 13,
+    EXIT_GRID_5 = 14,
+    EXIT_GRID_6 = 15,
+    EXIT_GRID_7 = 16,
+    EXIT_GRID_8 = 17
+};
 
 // source: https://github.com/fallout2-ce/fallout2-ce/blob/main/src/proto_types.h#L208-L462
 typedef enum ProtoFlags {
@@ -316,3 +376,6 @@ typedef union Proto {
     TileProto tile;
     MiscProto misc;
 } Proto;
+
+Proto* flip_proto(uint8_t* proto_data, int size);
+int get_obj_extra_size(int pid, int type);

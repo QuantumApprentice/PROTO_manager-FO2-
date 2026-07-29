@@ -10,6 +10,10 @@
 
 //https://www.nma-fallout.com/threads/using-the-bis-mapper-to-edit-create-a-new-proto.220548/#post-4471019
 //https://falloutmods.fandom.com/wiki/Making_prototypes
+//https://falloutmods.fandom.com/wiki/PRO_File_Format
+//https://jansimek.github.io/fallout2-modding/formats/pro/
+//https://github.com/rotators/fallout2-docs/blob/master/content/pages/pro.md
+//https://fodev.net/files/fo2/pro.html
 //Mapper produces interim text files to produce proto files:
 /*      //example//
 pid: 67111980 00003116      //proto ID number?  //line number in TILES.LST art file //check hex trick used to produce proto id from line number
@@ -22,7 +26,6 @@ material: Glass             //material type == enum
 */
 
 // https://www.nma-fallout.com/threads/i-made-a-pro-file-editor.222442/
-// https://falloutmods.fandom.com/wiki/PRO_File_Format#Tiles
 // tile proto file contents:
 /*
 0x0000  4bytes  ObjectType & ObjectID
@@ -39,8 +42,8 @@ material: Glass             //material type == enum
 #include <stdlib.h>
 #include <string.h>
 
-#include "io_Platform.h"
 #include "Proto_Files.h"
+#include "io_Platform.h"
 #include "B_Endian/B_Endian.h"
 
 enum material {
@@ -56,6 +59,161 @@ enum material {
 
 #define DESC_SIZE    (512)
 #define NAME_SIZE    (32)
+
+int swap_32_adv(uint8_t* data, int size, int* offset)
+{
+    if ((*offset)+4 > size) {
+        printf("ERROR: reached end of data during swap_32_adv\n");
+        return -1;
+    }
+
+    uint8_t*  in  = &data[*offset];
+    uint32_t* out = (uint32_t*)&data[*offset];
+    *out = (in[3] <<  0)
+         | (in[2] <<  8)
+         | (in[1] << 16)
+         | (in[0] << 24);
+
+    *offset += sizeof(uint32_t);
+
+    return 0;
+}
+
+Proto* flip_proto(uint8_t* proto_data, int size)
+{
+    int offset = 0;
+    int check = 0;
+    while (check == 0) {
+        check = swap_32_adv(proto_data, size, &offset);
+    }
+
+    return (Proto*)proto_data;
+}
+
+int get_obj_extra_size(int pid, int type)
+{
+    int extra_size = 0;
+    int pro_type = pid >> 24;
+    switch (pro_type)
+    {
+    case OBJ_ITEM:
+        switch (type)
+        {
+        case ITEM_TYPE_ARMOR    :
+        case ITEM_TYPE_CONTAINER:
+        case ITEM_TYPE_DRUG     :
+            //extra_size += 0;
+            break;
+        case ITEM_TYPE_WEAPON   :
+            extra_size += 8;
+            break;
+        case ITEM_TYPE_AMMO     :
+        case ITEM_TYPE_MISC     :
+        case ITEM_TYPE_KEY      :
+            extra_size += 4;
+            break;
+        default:
+            break;
+        }
+        break;
+    case OBJ_CRITTER:
+        extra_size += 44;
+        break;
+    case OBJ_SCENERY:
+        switch (type) {
+            case SCENERY_TYPE_DOOR:
+                extra_size += 4;
+                break;
+            case SCENERY_TYPE_STAIRS:
+            case SCENERY_TYPE_ELEVATOR:
+            case SCENERY_TYPE_LADDER_UP:
+                //QTODO: only FO2 supported for Ladder Up and Ladder Down
+            case SCENERY_TYPE_LADDER_DOWN:
+                //QTODO: only FO2 supported for Ladder Up and Ladder Down
+                extra_size += 8;
+                break;
+            case SCENERY_TYPE_GENERIC:
+                //extra_size += 0;
+                extra_size += 8;
+                break;
+        default:
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            break;
+        }
+        break;
+    case OBJ_WALL:
+        break;
+    case OBJ_TILE:
+        break;
+    case OBJ_MISC:
+        switch (type) {
+            case EXIT_GRID_1:
+            case EXIT_GRID_2:
+            case EXIT_GRID_3:
+            case EXIT_GRID_4:
+            case EXIT_GRID_5:
+            case EXIT_GRID_6:
+            case EXIT_GRID_7:
+            case EXIT_GRID_8:
+                extra_size += 16;
+            break;
+        default:
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            break;
+        }
+        break;
+    case OBJ_INTRFACE:
+        switch (type) {
+        case 'NONE':    //not sure what these are yet
+            break;
+        default:
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            break;
+        }
+        break;
+    case OBJ_INVEN:
+        switch (type) {
+        case 'NONE':    //not sure what these are yet
+            break;
+        default:
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            break;
+        }
+        break;
+    case OBJ_HEAD:
+        switch (type) {
+        case 'NONE':    //not sure what these are yet
+            break;
+        default:
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            break;
+        }
+        break;
+    case OBJ_BG:
+        switch (type) {
+        case 'NONE':    //not sure what these are yet
+            break;
+        default:
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            break;
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    return extra_size;
+}
+
+uint8_t* load_proto_file(char* file_name)
+{
+    return nullptr;
+}
+
+
+
+
 // checks msg {key} against proto id
 // returns length of line if match found
 // returns 0 if no match
