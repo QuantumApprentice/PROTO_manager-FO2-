@@ -63,7 +63,8 @@ enum material {
 int swap_32_adv(uint8_t* data, int size, int* offset)
 {
     if ((*offset)+4 > size) {
-        printf("ERROR: reached end of data during swap_32_adv\n");
+        //TODO: delete this error printf?
+        // printf("ERROR: reached end of data during swap_32_adv\n");
         return -1;
     }
 
@@ -79,25 +80,36 @@ int swap_32_adv(uint8_t* data, int size, int* offset)
     return 0;
 }
 
-Proto* flip_proto(uint8_t* proto_data, int size)
+Proto* flip_proto(uint8_t* proto_data, int size, bool* flipped)
 {
+    if (*flipped == true) {
+        return (Proto*)proto_data;
+    }
     int offset = 0;
-    int check = 0;
+    int check  = 0;
     while (check == 0) {
         check = swap_32_adv(proto_data, size, &offset);
     }
 
+    *flipped = true;
     return (Proto*)proto_data;
 }
 
-int get_obj_extra_size(int pid, int type)
+// Checks proto.pid for type and subtype (pid index for MISC)
+// returns remaining size offset for use when iterating objects
+// in map files
+int get_obj_extra_size(Proto* proto)
 {
     int extra_size = 0;
-    int pro_type = pid >> 24;
+    int pro_idx    = 0;
+    int subtype    = -1;
+    int pid        = proto->pid;
+    int pro_type   = proto->pid >> 24;
     switch (pro_type)
     {
     case OBJ_ITEM:
-        switch (type)
+        subtype = proto->item.type;
+        switch (subtype)
         {
         case ITEM_TYPE_ARMOR    :
         case ITEM_TYPE_CONTAINER:
@@ -113,6 +125,7 @@ int get_obj_extra_size(int pid, int type)
             extra_size += 4;
             break;
         default:
+            printf("ERROR: Unable to parse ITEM proto: %d type: \n", pid, subtype);
             break;
         }
         break;
@@ -120,24 +133,24 @@ int get_obj_extra_size(int pid, int type)
         extra_size += 44;
         break;
     case OBJ_SCENERY:
-        switch (type) {
+        subtype = proto->scenery.type;
+        switch (subtype) {
             case SCENERY_TYPE_DOOR:
                 extra_size += 4;
                 break;
             case SCENERY_TYPE_STAIRS:
             case SCENERY_TYPE_ELEVATOR:
             case SCENERY_TYPE_LADDER_UP:
-                //QTODO: only FO2 supported for Ladder Up and Ladder Down
+                //QTODO: currently only FO2 supported for Ladder Up and Ladder Down
             case SCENERY_TYPE_LADDER_DOWN:
-                //QTODO: only FO2 supported for Ladder Up and Ladder Down
+                //QTODO: currently only FO2 supported for Ladder Up and Ladder Down
                 extra_size += 8;
                 break;
             case SCENERY_TYPE_GENERIC:
                 //extra_size += 0;
-                extra_size += 8;
                 break;
         default:
-            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            printf("ERROR: Unable to parse SCENERY proto: %d type: \n", pid, subtype);
             break;
         }
         break;
@@ -146,7 +159,8 @@ int get_obj_extra_size(int pid, int type)
     case OBJ_TILE:
         break;
     case OBJ_MISC:
-        switch (type) {
+        pro_idx = pid & 0x00FFFFFF;
+        switch (pro_idx) {
             case EXIT_GRID_1:
             case EXIT_GRID_2:
             case EXIT_GRID_3:
@@ -158,48 +172,49 @@ int get_obj_extra_size(int pid, int type)
                 extra_size += 16;
             break;
         default:
-            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            printf("ERROR: Unable to parse MISC proto: %d index: %d(0x%08xd) type: %d\n", pid, pro_idx, pro_idx, pro_type);
             break;
         }
         break;
     case OBJ_INTRFACE:
-        switch (type) {
+        switch (subtype) {
         case 'NONE':    //not sure what these are yet
             break;
         default:
-            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, subtype);
             break;
         }
         break;
     case OBJ_INVEN:
-        switch (type) {
+        switch (subtype) {
         case 'NONE':    //not sure what these are yet
             break;
         default:
-            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, subtype);
             break;
         }
         break;
     case OBJ_HEAD:
-        switch (type) {
+        switch (subtype) {
         case 'NONE':    //not sure what these are yet
             break;
         default:
-            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, subtype);
             break;
         }
         break;
     case OBJ_BG:
-        switch (type) {
+        switch (subtype) {
         case 'NONE':    //not sure what these are yet
             break;
         default:
-            printf("ERROR: Unable to parse proto: %d type: \n", pid, type);
+            printf("ERROR: Unable to parse proto: %d type: \n", pid, subtype);
             break;
         }
         break;
 
     default:
+        printf("ERROR: Unable to find type - proto: %d (0x%0xd)\n", pid, pid);
         break;
     }
 

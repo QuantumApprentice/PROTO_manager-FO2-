@@ -87,14 +87,14 @@ enum {
     // QTODO: not sure of the directions for now
     //        also not sure if the directions are used at all for any reason
     //        but maybe eventually I'll label these instead
-    EXIT_GRID_1 = 10,
-    EXIT_GRID_2 = 11,
-    EXIT_GRID_3 = 12,
-    EXIT_GRID_4 = 13,
-    EXIT_GRID_5 = 14,
-    EXIT_GRID_6 = 15,
-    EXIT_GRID_7 = 16,
-    EXIT_GRID_8 = 17
+    EXIT_GRID_1 = 0x10,
+    EXIT_GRID_2 = 0x11,
+    EXIT_GRID_3 = 0x12,
+    EXIT_GRID_4 = 0x13,
+    EXIT_GRID_5 = 0x14,
+    EXIT_GRID_6 = 0x15,
+    EXIT_GRID_7 = 0x16,
+    EXIT_GRID_8 = 0x17
 };
 
 // source: https://github.com/fallout2-ce/fallout2-ce/blob/main/src/proto_types.h#L208-L462
@@ -377,5 +377,5 @@ typedef union Proto {
     MiscProto misc;
 } Proto;
 
-Proto* flip_proto(uint8_t* proto_data, int size);
-int get_obj_extra_size(int pid, int type);
+Proto* flip_proto(uint8_t* proto_data, int size, bool* flipped);
+int get_obj_extra_size(Proto* proto);
