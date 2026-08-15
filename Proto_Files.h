@@ -78,12 +78,13 @@ enum {
     SCENERY_TYPE_GENERIC,
     SCENERY_TYPE_COUNT,
 };
-#define FIRST_EXIT_GRID_PID 0x5000010
-#define LAST_EXIT_GRID_PID 0x5000017
+
+// #define FIRST_EXIT_GRID_PID 0x5000010
+// #define LAST_EXIT_GRID_PID 0x5000017
 // source: https://github.com/fallout2-ce/fallout2-ce/blob/83ae83a59ebe221e0b477e1952720722a99860b5/src/proto_types.h#L253
+// obj->pid >= 0x5000010 && obj->pid <= 0x5000017
+// source: https://github.com/alexbatalov/fallout2-re/blob/b135fc46ef40c4aecd156f3cebcf88ec531bb8ac/src/game/proto.c#L495
 enum {
-    // obj->pid >= 0x5000010 && obj->pid <= 0x5000017
-    // source: https://github.com/alexbatalov/fallout2-re/blob/b135fc46ef40c4aecd156f3cebcf88ec531bb8ac/src/game/proto.c#L495
     // QTODO: not sure of the directions for now
     //        also not sure if the directions are used at all for any reason
     //        but maybe eventually I'll label these instead

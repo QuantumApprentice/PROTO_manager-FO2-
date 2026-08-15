@@ -130,7 +130,7 @@ int get_obj_extra_size(Proto* proto)
         }
         break;
     case OBJ_CRITTER:
-        extra_size += 44;
+        extra_size += 40;
         break;
     case OBJ_SCENERY:
         subtype = proto->scenery.type;
@@ -172,7 +172,7 @@ int get_obj_extra_size(Proto* proto)
                 extra_size += 16;
             break;
         default:
-            printf("ERROR: Unable to parse MISC proto: %d index: %d(0x%08xd) type: %d\n", pid, pro_idx, pro_idx, pro_type);
+            printf("ERROR: Unable to parse MISC proto: %d index: %d(0x%08x) type: %d\n", pid, pro_idx, pro_idx, pro_type);
             break;
         }
         break;
